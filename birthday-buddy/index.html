@@ -156,6 +156,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 </div></div></section>
 
 <section id="v-reminders" hidden><div class="band"><div class="wrap">
+  <div class="alert"><strong>Get real notifications with the phone app</strong>Open <a href="https://remembered-birthdays.netlify.app" target="_blank" rel="noopener">remembered-birthdays.netlify.app</a> on your phone and add it to your home screen. To bring your list along, tap Copy my list here, then in the app go to Reminders, then Paste a list.<div class="btns" style="margin-top:10px"><button class="small" data-act="bcopy">Copy my list</button></div></div>
   <h2>Get a nudge 3 days before, and on the morning</h2>
   <p class="lead">Put every birthday in your phone's calendar. Each one gets an alarm 3 days before at 9am (time to buy the gift) and another at 8am on the day (time to send the message). Your phone then reminds you every year, even with this page closed.</p>
   <div class="card">
@@ -484,6 +485,7 @@ document.addEventListener('click',async e=>{
   else if(a==='ics'){if(!S.people.length)return toast('Add some people first');const txt=buildIcs();
     try{const dl=await use('downloads');if(!dl)throw 0;await dl.save({filename:'birthdays.ics',data:txt});toast('Calendar file saved')}
     catch(err){const t=$('#icsText');t.hidden=false;t.value=txt;toast('Download not available here. Copy the text instead')}}
+  else if(a==='bcopy'){if(!S.people.length)return toast('Add some people first');copy(JSON.stringify({remembered:1,people:S.people}))}
   else if(a==='icscopy'){if(!S.people.length)return toast('Add some people first');const t=$('#icsText');t.hidden=false;t.value=buildIcs();copy(t.value)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row'))e.target.click()});

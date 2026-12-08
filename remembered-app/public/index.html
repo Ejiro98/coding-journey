@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remembered</title>
+<meta name="description" content="Never forget a birthday: 3-day reminders, message ideas and gift ideas.">
+<meta name="theme-color" content="#d92647">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Remembered">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm and personal, a friend nudging you, never a nag.
+   IDEA: a desk calendar with a tear-off page for the next birthday.
+   PICTURE: the next birthday as a big calendar page with binding rings, on a cherry band.
+   COLOUR and TYPE: cherry red band, white paper, sunflower accent; Young Serif for dates and titles, Figtree for text.
+   LAYOUT: tabs on top; hero band with page and actions; lists below in one calm column up to 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#151013);--ink:light-dark(#1f1418,#f6eef0);--mute:light-dark(#6d5a61,#b9a7ad);
+--line:light-dark(#efe3e6,#33262b);--soft:light-dark(#fbf4f5,#1e171a);
+--cherry:light-dark(#d92647,#b81f3d);--cherryd:light-dark(#a8132f,#8c1229);--sun:#ffc22e;--paper:light-dark(#ffffff,#fbf7f2);--paperInk:#1f1418;--ok:light-dark(#1d7a46,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+a{color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--cherry);color:#fff}
+.top{padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px;padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.notif{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.notif .btns{margin-top:0}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);border:1px solid var(--line)}
+.pill.on{background:light-dark(#e3f6ea,#123322);color:var(--ok);border-color:transparent}
+.brand{font-family:"Young Serif",Georgia,serif;font-size:24px;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:var(--cherryd)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hero{background:var(--cherry);color:#fff;padding:clamp(20px,4vw,48px) 0 clamp(28px,5vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.page{background:var(--paper);color:var(--paperInk);border-radius:6px 6px 14px 14px;box-shadow:0 18px 0 -8px var(--cherryd),0 30px 50px -20px rgba(0,0,0,.45);position:relative;text-align:center;padding:0 0 22px;transform:rotate(-2deg)}
+.page .bind{background:#2a1a20;color:#fff;border-radius:6px 6px 0 0;height:54px;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.02em;font-size:15px;position:relative}
+.page .bind::before,.page .bind::after{content:"";position:absolute;top:-12px;width:14px;height:26px;border-radius:8px;background:linear-gradient(#d9d2d4,#8d8487);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.page .bind::before{left:26%}.page .bind::after{right:26%}
+.page .num{font-family:"Young Serif",Georgia,serif;font-size:clamp(96px,16vw,148px);line-height:1;margin-top:14px}
+.page .mon{font-weight:700;font-size:20px;color:#d92647}
+.page .wk{color:#6d5a61;font-size:15px}
+.page .tear{position:absolute;left:0;right:0;bottom:-1px;height:10px;background:radial-gradient(circle at 6px -2px,transparent 6px,var(--paper) 6.5px) repeat-x;background-size:12px 10px;transform:translateY(9px)}
+.hero h1{font-size:clamp(32px,5.5vw,52px)}
+.when{display:inline-block;background:var(--sun);color:#2a1a20;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:12px}
+.hero p{margin:10px 0 0;font-size:17px;max-width:46ch;opacity:.95}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button,.btn{font:inherit;font-weight:600;border-radius:999px;min-height:44px;padding:10px 18px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--cherry);color:#fff}
+.hero button,.hero .btn{background:#fff;color:var(--cherryd)}
+.hero .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.small{min-height:38px;padding:6px 14px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+.band{padding:clamp(24px,4vw,44px) 0}
+.alert{background:light-dark(#fff6dc,#2e2610);border:2px solid var(--sun);border-radius:14px;padding:14px 18px;margin-bottom:22px}
+.alert strong{display:block}
+.list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--soft)}
+.chip{width:64px;text-align:center;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--paper);color:var(--paperInk)}
+.chip b{display:block;background:var(--cherry);color:#fff;font-size:12px;padding:2px 0;font-weight:700}
+.chip span{display:block;font-family:"Young Serif",Georgia,serif;font-size:26px;line-height:1.3}
+.row .nm{font-weight:700;font-size:17px}
+.row .sub{color:var(--mute);font-size:14px}
+.cd{font-weight:700;white-space:nowrap;text-align:right}
+.cd.hot{color:var(--cherry)}
+.done{color:var(--ok);font-size:13px;font-weight:700;display:block}
+.muted{color:var(--mute)}
+.lead{font-size:17px;max-width:62ch;margin:8px 0 0}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg);margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.field{margin-top:14px}
+.dob{display:grid;grid-template-columns:80px minmax(0,1fr) 100px;gap:8px}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.search input{flex:1 1 220px}
+.msg{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;background:var(--soft)}
+.msg p{margin:0 0 10px;white-space:pre-wrap}
+.msg .btns{margin-top:0}
+.gift{border-bottom:1px solid var(--line);padding:14px 0}
+.gift .g{font-weight:700}.gift .w{color:var(--mute);font-size:15px}
+.shops{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.shops a{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
+.shops a:hover{border-color:var(--cherry);color:var(--cherry)}
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(31,20,24,.55)}
+.dh{background:var(--cherry);color:#fff;padding:20px 22px 0;position:sticky;top:0;z-index:2}
+.dh h2{font-size:30px;padding-right:50px}
+.dh .x{position:absolute;right:12px;top:12px;background:transparent;color:#fff;font-size:26px;padding:0;width:44px}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.tabs button{background:transparent;color:#fff;border-radius:12px 12px 0 0;padding:10px 16px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--cherryd)}
+.db{padding:18px 22px 24px}
+.res{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.res .grid3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.ev{font-size:13px;color:var(--mute);margin-top:8px;overflow-wrap:anywhere}
+.steps{padding-left:20px}.steps li{margin:6px 0}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1a20;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.foot{color:var(--mute);font-size:13px;padding-top:24px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.page{animation:drop .5s ease-out}@keyframes drop{from{transform:translateY(-14px) rotate(-6deg);opacity:0}}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.page{max-width:260px;margin:0 auto}.grid2,.res .grid3{grid-template-columns:minmax(0,1fr)}.brand{width:100%}nav a{padding:8px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Remembered</div>
+  <nav aria-label="Sections">
+    <a href="#upcoming">Upcoming</a><a href="#people">People</a><a href="#whatsapp">From WhatsApp</a><a href="#reminders">Reminders</a>
+  </nav>
+</div></header>
+
+<main>
+<section id="v-upcoming">
+  <div class="hero"><div class="wrap" id="hero"></div></div>
+  <div class="band"><div class="wrap">
+    <div id="nbanner"></div>
+    <div id="alerts"></div>
+    <h2>Coming up</h2>
+    <ul class="list" id="upList"></ul>
+  </div></div>
+</section>
+
+<section id="v-people" hidden><div class="band"><div class="wrap">
+  <h2>Everyone you want to remember</h2>
+  <p class="lead">Family, friends, your partner, the people who always remember you. Add them by hand or pull birthdays out of your WhatsApp chats.</p>
+  <div class="search"><input id="q" type="search" placeholder="Search names" aria-label="Search names"><button data-act="add">Add someone</button></div>
+  <ul class="list" id="peopleList"></ul>
+</div></div></section>
+
+<section id="v-whatsapp" hidden><div class="band"><div class="wrap">
+  <h2>Find birthdays in your WhatsApp chats</h2>
+  <p class="lead">The app looks for days when someone wrote "happy birthday", "HBD", "happy born day" and similar, works out who it was for, and suggests that date. Chats are read on this device only and are never uploaded or saved.</p>
+  <details open><summary>How to export a chat</summary>
+    <ol class="steps">
+      <li><b>iPhone:</b> open the chat, tap the contact's name, scroll down, tap <b>Export Chat</b>, choose <b>Without Media</b>, then save to Files.</li>
+      <li><b>Android:</b> open the chat, tap <b>⋮</b>, then <b>More</b>, then <b>Export chat</b>, choose <b>Without media</b>, then save it.</li>
+      <li>Pick the .txt or .zip files below. You can choose many at once, and group chats work too.</li>
+    </ol>
+  </details>
+  <div class="card">
+    <div class="grid2">
+      <div><label for="wfile">Chat exports</label><input id="wfile" type="file" accept=".txt,.zip,text/plain,application/zip" multiple></div>
+      <div><label for="worder">Date style in the chats</label><select id="worder"><option value="auto">Work it out for me</option><option value="DMY">Day first (25/12/2024)</option><option value="MDY">Month first (12/25/2024)</option></select></div>
+    </div>
+    <div class="field"><label for="wme">Your name as WhatsApp shows it</label><input id="wme" list="wsenders" placeholder="So your own birthday is left out"><datalist id="wsenders"></datalist></div>
+    <p class="hint" id="wstatus">No chats read yet.</p>
+  </div>
+  <div id="wres"></div>
+</div></div></section>
+
+<section id="v-reminders" hidden><div class="band"><div class="wrap">
+  <h2>Get a nudge before every birthday</h2>
+  <p class="lead">Remembered sends a notification a few days before each birthday (time to buy the gift), the day before, and on the day itself (time to send the message), even when the app is closed.</p>
+  <div class="card">
+    <div class="notif"><h3>Notifications</h3><span class="pill" id="nPill">Off</span></div>
+    <p id="nText" class="muted"></p>
+    <div class="grid2">
+      <div><label for="swhen">First nudge, days before</label><select id="swhen"><option>2</option><option selected>3</option><option>5</option><option>7</option></select></div>
+      <div><label for="shour">Time of day</label><select id="shour"></select></div>
+    </div>
+    <div class="btns" id="nBtns"></div>
+  </div>
+  <div class="card">
+    <h3>Also add them to your calendar (optional)</h3>
+    <p class="muted">A backup if notifications are ever switched off: every birthday goes into your phone's calendar with alarms 3 days before at 9am and at 8am on the day.</p>
+    <p class="muted" id="icsInfo"></p>
+    <div class="btns"><button data-act="ics">Download calendar file</button><button class="ghost" data-act="icscopy">Copy calendar text</button></div>
+    <p class="hint">Open the downloaded <code>birthdays.ics</code> on your phone and choose Add all. When you add new people, download it again. Events with the same person are replaced, not duplicated.</p>
+    <textarea id="icsText" hidden readonly aria-label="Calendar text"></textarea>
+  </div>
+  <div class="card">
+    <h3>Can it send the message for me?</h3>
+    <p>Not fully on WhatsApp. WhatsApp doesn't let other apps send from your personal account, and tools that try it risk getting your number banned. These are the closest safe options:</p>
+    <ol class="steps">
+      <li><b>One tap on the morning.</b> The birthday notification reminds you. Open a person here and tap <b>Send on WhatsApp</b>. The chat opens with your message already typed, and you just press send.</li>
+      <li><b>iPhone and iMessage:</b> when the 3-day reminder arrives, write the message in Messages, tap <b>+</b>, then <b>Send Later</b>, and pick 8am on their birthday. It then sends itself (iOS 18 or later).</li>
+      <li><b>Samsung and many Android phones:</b> in Samsung Messages, tap <b>+</b>, then <b>Schedule message</b>, to send an SMS on the day.</li>
+      <li><b>Telegram:</b> hold the send button, then <b>Schedule message</b>.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Settings</h3>
+    <div class="field" style="margin-top:0"><label for="sregion">Where you shop</label><select id="sregion"><option value="UK">United Kingdom</option><option value="NG">Nigeria</option><option value="US">United States</option><option value="OT">Somewhere else</option></select></div>
+    <h3 style="margin-top:22px">Backup and moving your list</h3>
+    <p class="muted">Your list lives on this phone. Copy it to keep a backup, or paste a list copied from another device or from the Remembered page on Claude.</p>
+    <div class="btns"><button class="ghost" data-act="bcopy">Copy my list</button><button class="ghost" data-act="bpaste">Paste a list</button></div>
+    <div id="bbox" hidden><textarea id="btext" aria-label="List to paste" placeholder="Paste your list here"></textarea><div class="btns"><button data-act="bload">Add these people</button></div></div>
+  </div>
+</div></div></section>
+</main>
+
+<div class="wrap foot" id="foot">Your list is saved on this device.</div>
+
+<dialog id="dlg" aria-labelledby="dTitle"><div id="dbody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const RELS=['Partner','Best friend','Friend','Family','Colleague','Other'];
+const DAY=864e5, LS='remembered.v1';
+const VAPID='BJ9sf5i4JWcu-ORwIKw2ACXdgH_FIB_3_UcK4DfdDxbiNS5jWqiI0q-IdD1VgcJrwefAyjZIq4eJICOdjoCxCcU';
+
+let S={people:[],settings:{region:'UK',ahead:3,me:'',hour:9,pushOn:false}};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.people))S={people:j.people,settings:{...S.settings,...(j.settings||{})}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* ---------- dates ---------- */
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
+const occIn=(p,y)=>new Date(y,p.m-1,(p.m===2&&p.d===29&&!isLeap(y))?28:p.d);
+const nextOcc=p=>{const t=today();let o=occIn(p,t.getFullYear());return o<t?occIn(p,t.getFullYear()+1):o};
+const lastOcc=p=>{const t=today();let o=occIn(p,t.getFullYear());return o>t?occIn(p,t.getFullYear()-1):o};
+const daysTo=o=>Math.round((o-today())/DAY);
+const turning=(p,o)=>p.y?o.getFullYear()-p.y:null;
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const whenTxt=n=>n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const byId=id=>S.people.find(p=>p.id===id);
+const upcoming=()=>S.people.map(p=>{const o=nextOcc(p);return{p,o,n:daysTo(o)}}).sort((a,b)=>a.n-b.n||a.p.name.localeCompare(b.p.name));
+
+/* ---------- storage (this phone) + reminder server sync ---------- */
+function put(p){const i=S.people.findIndex(x=>x.id===p.id);if(i<0)S.people.push(p);else S.people[i]=p;saveLocal();render();queueSync()}
+function del(id){S.people=S.people.filter(p=>p.id!==id);saveLocal();render();queueSync()}
+function saveSettings(){saveLocal();queueSync()}
+const setFoot=()=>{$('#foot').textContent='Your list is saved on this phone. '+(S.settings.pushOn?'Names and birthdays are also kept on the reminder server so it can notify you.':'Turn on notifications in Reminders to get nudges.')};
+
+/* ---------- push notifications ---------- */
+let DEV;try{DEV=JSON.parse(localStorage.getItem('remembered.dev')||'null')}catch(e){}
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,n)};
+if(!DEV||!DEV.id){DEV={id:'d'+rnd(20),token:'t'+rnd(30)};try{localStorage.setItem('remembered.dev',JSON.stringify(DEV))}catch(e){}}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+function nState(){
+  if(isIOS&&!standalone)return 'install';
+  if(!pushOK)return 'unsupported';
+  if(Notification.permission==='denied')return 'denied';
+  return S.settings.pushOn&&Notification.permission==='granted'?'on':'off';
+}
+async function getSub(){const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+let syncT,syncing=false;
+function queueSync(){if(nState()!=='on')return;clearTimeout(syncT);syncT=setTimeout(syncNow,800)}
+async function syncNow(){
+  if(syncing){queueSync();return}syncing=true;
+  try{const sub=await getSub();if(!sub)throw new Error('no subscription');
+    const body={id:DEV.id,token:DEV.token,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',hour:+S.settings.hour,ahead:+S.settings.ahead,
+      people:S.people.map(p=>({id:p.id,name:p.name,d:p.d,m:p.m,y:p.y||null}))};
+    const r=await fetch('/api/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('sync '+r.status);return true}
+  catch(e){return false}finally{syncing=false}
+}
+async function enablePush(){
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){render();return toast('Notifications were not allowed')}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    S.settings.pushOn=true;saveLocal();render();
+    if(await syncNow()){await fetch('/api/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:DEV.id,token:DEV.token})});toast('Notifications are on')}
+    else toast('Saved on the phone, but the reminder server could not be reached. Try again later');
+  }catch(e){toast('Could not turn on notifications on this browser')}
+}
+async function disablePush(){
+  S.settings.pushOn=false;saveLocal();render();
+  try{const sub=await getSub();if(sub)await sub.unsubscribe()}catch(e){}
+  try{await fetch('/api/sync',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({id:DEV.id,token:DEV.token})})}catch(e){}
+  toast('Notifications are off');
+}
+function renderNotif(){
+  const st=nState(),hr=h=>(h%12||12)+(h<12?'am':'pm');
+  if(!$('#shour').options.length)$('#shour').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h}">${hr(h)}</option>`).join('');
+  $('#shour').value=String(S.settings.hour);
+  const P={on:['On','on'],off:['Off',''],install:['Install first',''],denied:['Blocked',''],unsupported:['Not available','']}[st];
+  $('#nPill').textContent=P[0];$('#nPill').className='pill '+P[1];
+  const T={
+    on:`You'll get a notification at ${hr(+S.settings.hour)}: ${S.settings.ahead} days before each birthday, the day before, and on the day.`,
+    off:'Turn them on and allow notifications when your phone asks.',
+    install:'On iPhone, notifications only work once Remembered is on your home screen. Tap the Share button in Safari, then Add to Home Screen, then open Remembered from your home screen and come back here.',
+    denied:'Notifications are blocked for this app. Turn them on in your phone\'s Settings, under Notifications, then Remembered (or in your browser\'s site settings), then reload.',
+    unsupported:'This browser cannot receive notifications. On iPhone use Safari and add the app to your home screen. On Android use Chrome. You can still use the calendar file below.'}[st];
+  $('#nText').textContent=T;
+  $('#nBtns').innerHTML=(st==='off'?'<button data-act="pushon">Turn on notifications</button>':st==='on'?'<button data-act="pushtest">Send a test notification</button><button class="ghost" data-act="pushoff">Turn off</button>':'')+(installEvt?'<button class="ghost" data-act="install">Install the app</button>':'');
+  const nb=$('#nbanner');
+  nb.innerHTML=st==='on'?'':st==='install'?`<div class="alert"><strong>Add Remembered to your home screen</strong>Tap the Share button in Safari, then Add to Home Screen. Then you can turn on birthday notifications.</div>`
+    :st==='off'?`<div class="alert notif"><div><strong>Turn on reminders</strong>Get a nudge ${S.settings.ahead} days before every birthday.</div><div class="btns"><button class="small" data-act="pushon">Turn on</button></div></div>`
+    :installEvt?`<div class="alert notif"><div><strong>Install Remembered</strong>Put it on your home screen like a normal app.</div><div class="btns"><button class="small" data-act="install">Install</button></div></div>`:'';
+}
+
+/* ---------- message ideas ---------- */
+function tplMsgs(p){
+  const f=first(p.name),o=nextOcc(p),a=turning(p,o),age=a?ord(a)+' ':'';
+  const T={
+    'Partner':[`Happy ${age}birthday, my love. Waking up in a world with you in it is my favourite thing. Today is all about you, and I can't wait to spoil you.`,
+      `${f}, happy birthday! Thank you for every laugh, every bit of patience and every ordinary day you make special. I love you more than this text can hold.`,
+      `Happy birthday to my favourite person. I hope today feels as good as you make me feel every single day. ❤️`],
+    'Best friend':[`Happy ${age}birthday, ${f}! Another year of you being the realest one I know. Grateful for you, and we're celebrating properly this week, my treat.`,
+      `HBD ${f}! 🎉 Through all the madness you've always been there. Wishing you a year of big wins, good health and even better vibes.`,
+      `Happy birthday to the person who knows all my secrets and still picks up the phone. Love you, ${f}. Enjoy your day to the fullest!`],
+    'Family':[`Happy ${age}birthday, ${f}! I'm so thankful to have you in my life. Wishing you good health, joy and everything your heart wants this year.`,
+      `Happy birthday ${f}! May this new year bring you peace, laughter and many more reasons to smile. Love you always.`,
+      `Celebrating you today, ${f}. Thank you for everything you do for the family. Have the most beautiful birthday.`],
+    'Colleague':[`Happy birthday, ${f}! Wishing you a great day and a brilliant year ahead.`,
+      `Happy birthday ${f}! Hope you get to switch off and enjoy today. 🎂`,
+      `Many happy returns, ${f}. It's a pleasure working with you. Have a fantastic day!`]};
+  return T[p.rel]||[`Happy ${age}birthday, ${f}! 🎉 Wishing you a day full of love and a year full of good things. Enjoy it!`,
+    `HBD ${f}! May this new year bring you more blessings, more joy and more wins. Have a lovely day.`,
+    `Happy birthday ${f}! Thinking of you today. Hope it's a great one, and let's catch up soon.`];
+}
+/* ---------- gift ideas ---------- */
+const GK=[
+ [/music|song|concert|afrobeat|rap|dj/i,[['Wireless earbuds or headphones','For someone who always has music on'],['Tickets to see an artist they love','An experience they will talk about'],['A record or framed album art of a favourite artist','A personal touch for their room']]],
+ [/football|soccer|sport|arsenal|chelsea|united|madrid|barca|basketball|nba/i,[['Their team\'s new season shirt','Wearable and shows you know them'],['Match tickets for the two of you','A day out together'],['A personalised football with their name','Fun keepsake']]],
+ [/gam|playstation|ps5|xbox|fifa|fc2|nintendo/i,[['Gift card for their console store','They can pick the game they want'],['A comfortable gaming headset','Upgrade for long sessions'],['A second controller','Handy for playing with friends']]],
+ [/fashion|cloth|sneaker|trainer|shoe|style|drip/i,[['A designer-style fragrance','Something they will use every day'],['A quality leather wallet or card holder','Classic and useful'],['Fresh trainers in their size','Only if you know their size']]],
+ [/book|read|novel/i,[['A Kindle or e-reader','Hundreds of books in one'],['A new book by an author they love','Add a note on the first page'],['A cosy reading set: blanket, mug and book','For slow evenings']]],
+ [/cook|food|chef|eat|restaurant|baking/i,[['Dinner at a restaurant they have wanted to try','A treat and time together'],['A good chef\'s knife or cookware piece','Upgrade for their kitchen'],['A cooking or cocktail class for two','Learn something together']]],
+ [/gym|fitness|run|workout|yoga/i,[['A fitness smartwatch','Tracks runs, steps and sleep'],['A good gym bag or water bottle set','Useful every session'],['A few sessions with a personal trainer','Push their goals']]],
+ [/tech|phone|gadget|computer|coding/i,[['A fast power bank','Never runs out of battery again'],['A smart speaker','Music, alarms and timers'],['A desk gadget: phone stand with wireless charging','Tidy and useful']]],
+ [/travel|trip|holiday/i,[['A weekender bag','For their next trip'],['A travel organiser and passport holder','Neat and practical'],['A voucher towards a getaway','The best gift is the trip']]],
+ [/beauty|skin|makeup|hair|nails/i,[['A skincare gift set from a brand they use','Pampering made easy'],['A spa day voucher','Proper rest'],['A favourite perfume','Classic for a reason']]],
+ [/art|draw|paint|photo/i,[['A quality sketchbook and pens set','For new ideas'],['An instant camera with film','Fun at every gathering'],['A painting class voucher','Try something new']]],
+ [/coffee|tea/i,[['Speciality coffee or tea subscription','A treat every month'],['A nice grinder or teapot','Better every morning']]],
+ [/plant|garden/i,[['A beautiful indoor plant in a nice pot','Brightens a room'],['A gardening tool set','For their green fingers']]]];
+const GR={
+ 'Partner':[['A photo book of your favourite moments together','Personal and shows effort'],['A surprise day or weekend away','Memories over things'],['A piece of jewellery or a watch','Something they can keep']],
+ 'Best friend':[['An experience day for the two of you','Go-karting, escape room, paintball'],['A custom photo frame with an old picture of you two','Makes them laugh and remember'],['A hamper of their favourite snacks and drinks','Easy, fun, always a hit']],
+ 'Family':[['A framed family photo','Simple and meaningful'],['A gift hamper','Something for the whole home'],['A cosy dressing gown and slippers set','Comfort they will use']],
+ 'Colleague':[['A nice notebook and pen','Smart and useful'],['A small desk plant','Brightens their desk'],['A coffee shop gift card','Easy and always welcome']]};
+function tplGifts(p){
+  const out=[],seen=new Set(),add=([g,w])=>{if(!seen.has(g)){seen.add(g);out.push({gift:g,why:w,search:g.replace(/^A |^An |^Their /,'')})}};
+  GK.forEach(([re,ideas])=>{if(re.test((p.interests||'')+' '+(p.notes||'')))ideas.forEach(add)});
+  (GR[p.rel]||GR['Best friend']).forEach(add);
+  return out.slice(0,6);
+}
+const SHOPS={UK:[['Amazon','https://www.amazon.co.uk/s?k='],['Etsy','https://www.etsy.com/uk/search?q='],['Not On The High Street','https://www.notonthehighstreet.com/search?term='],['Google Shopping','https://www.google.co.uk/search?tbm=shop&q=']],
+ NG:[['Jumia','https://www.jumia.com.ng/catalog/?q='],['Konga','https://www.konga.com/search?search='],['Google Shopping','https://www.google.com.ng/search?tbm=shop&q=']],
+ US:[['Amazon','https://www.amazon.com/s?k='],['Etsy','https://www.etsy.com/search?q='],['Target','https://www.target.com/s?searchTerm='],['Google Shopping','https://www.google.com/search?tbm=shop&q=']],
+ OT:[['Amazon','https://www.amazon.com/s?k='],['Etsy','https://www.etsy.com/search?q='],['Google Shopping','https://www.google.com/search?tbm=shop&q=']]};
+const CUR={UK:'£',NG:'₦',US:'$',OT:''};
+const shops=q=>(SHOPS[S.settings.region]||SHOPS.OT).map(([n,u])=>`<a href="${esc(u+encodeURIComponent(q))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
+const waLink=(p,t)=>'https://wa.me/'+String(p.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t);
+
+/* ---------- Claude (optional) ---------- */
+const askClaude=q=>{const u='https://claude.ai/new?q='+encodeURIComponent(q);const w=window.open(u,'_blank');if(!w)location.href=u};
+const aiPerson=p=>{const o=nextOcc(p),a=turning(p,o);return `Name: ${p.name}\nRelationship to me: ${p.rel||'Friend'}${a?`\nTurning: ${a}`:''}\nInterests: ${p.interests||'not given'}\nNotes: ${p.notes||'none'}\nGifts I gave before: ${(p.gifts||[]).map(g=>g.y+': '+g.t).join('; ')||'none'}`};
+
+/* ---------- rendering ---------- */
+function render(){renderNotif();setFoot();renderHero();renderUp();renderPeople();$('#icsInfo').textContent=S.people.length?`${S.people.length} ${S.people.length===1?'birthday':'birthdays'} ready to add.`:'Add some people first.';$('#sregion').value=S.settings.region;$('#swhen').value=String(S.settings.ahead)}
+function renderHero(){
+  const up=upcoming(),h=$('#hero');
+  if(!up.length){h.innerHTML=`<div class="page"><div class="bind">Next birthday</div><div class="num">?</div><div class="mon">Nobody yet</div><div class="wk">Your calendar is empty</div><div class="tear"></div></div>
+    <div><h1>Never be the one who forgot</h1><p>Add the people who matter, and you'll get a heads-up 3 days before each birthday with a message to send and gift ideas.</p>
+    <div class="btns"><button data-act="add">Add someone</button><a class="btn ghost" href="#whatsapp">Find birthdays in WhatsApp</a></div></div>`;return}
+  const {p,o,n}=up[0],a=turning(p,o),others=up.filter(x=>x.n===n).length-1;
+  h.innerHTML=`<div class="page"><div class="bind">${esc(o.getFullYear())}</div><div class="num">${o.getDate()}</div><div class="mon">${MON[o.getMonth()]}</div><div class="wk">${WK[o.getDay()]}</div><div class="tear"></div></div>
+  <div><span class="when">${whenTxt(n)}</span><h1>${esc(p.name)}${others?` <span style="font-size:.5em">and ${others} more</span>`:''}</h1>
+  <p>${esc(p.rel||'')}${a?` · turns ${a}`:''}${n===0?'. Send your message now, it means a lot.':n<=S.settings.ahead?'. Now is the time to sort the gift.':''}</p>
+  <div class="btns"><button data-act="open" data-id="${p.id}" data-pane="msg">Message ideas</button><button data-act="open" data-id="${p.id}" data-pane="gift">Gift ideas</button>${n===0?`<a class="btn ghost" href="${esc(waLink(p,tplMsgs(p)[0]))}" target="_blank" rel="noopener">Send on WhatsApp</a>`:''}</div></div>`;
+}
+const wishedFor=(p,o)=>!!(p.wished&&p.wished[o.getFullYear()]);
+function rowHtml({p,o,n}){const a=turning(p,o);const hot=n<=S.settings.ahead;
+  return `<li class="row" data-act="open" data-id="${p.id}" tabindex="0"><div class="chip"><b>${MON[o.getMonth()].slice(0,3)}</b><span>${o.getDate()}</span></div>
+  <div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.rel||'')}${a?` · turns ${a}`:''}${p.y?'':''}</div></div>
+  <div class="cd ${hot?'hot':''}">${n===0?'Today':n===1?'Tomorrow':n+' days'}${wishedFor(p,o)?'<span class="done">Wished ✓</span>':''}</div></li>`}
+function renderUp(){
+  const up=upcoming(),A=S.settings.ahead;
+  const soon=up.filter(x=>x.n<=A);
+  const missed=S.people.map(p=>{const o=lastOcc(p);return{p,o,n:-daysTo(o)}}).filter(x=>x.n>0&&x.n<=10&&!wishedFor(x.p,x.o));
+  let al='';
+  if(soon.length)al+=`<div class="alert"><strong>${soon.length===1?'1 birthday':soon.length+' birthdays'} in the next ${A} days</strong>${soon.map(x=>`${esc(x.p.name)}: ${whenTxt(x.n).toLowerCase()} (${x.o.getDate()} ${MON[x.o.getMonth()]})`).join(' · ')}</div>`;
+  if(missed.length)al+=`<div class="alert" style="border-color:var(--cherry)"><strong>Missed one? It isn't too late</strong>${missed.map(x=>`<a href="#" data-act="open" data-id="${x.p.id}" data-pane="msg">${esc(x.p.name)}</a> was ${x.n} ${x.n===1?'day':'days'} ago`).join(' · ')}. A late message is still better than none.</div>`;
+  $('#alerts').innerHTML=al;
+  $('#upList').innerHTML=up.length?up.map(rowHtml).join(''):`<li class="empty">No birthdays yet. <a href="#people">Add someone</a> or <a href="#whatsapp">import from WhatsApp</a>.</li>`;
+}
+function renderPeople(){
+  const q=$('#q').value.trim().toLowerCase();
+  const ppl=[...S.people].filter(p=>!q||p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#peopleList').innerHTML=ppl.length?ppl.map(p=>{const o=nextOcc(p);return rowHtml({p,o,n:daysTo(o)})}).join(''):`<li class="empty">${q?'Nobody matches that name.':'No one added yet.'}</li>`;
+}
+
+/* ---------- person dialog ---------- */
+let cur=null,pane='msg',curMsgs=[],curGifts=[];
+function openP(id,pn){cur=id?byId(id):null;pane=cur?(pn||'msg'):'edit';curMsgs=cur?tplMsgs(cur):[];curGifts=cur?tplGifts(cur):[];drawDlg();const d=$('#dlg');if(!d.open)d.showModal()}
+function drawDlg(){
+  const p=cur;
+  const head=p?(()=>{const o=nextOcc(p),n=daysTo(o),a=turning(p,o);return `<h2 id="dTitle">${esc(p.name)}</h2><p style="margin:6px 0 0">${o.getDate()} ${MON[o.getMonth()]}${a?` · turns ${a}`:''} · ${whenTxt(n).toLowerCase()}</p>`})():`<h2 id="dTitle">Add someone</h2>`;
+  const tabs=p?`<div class="tabs" role="tablist">${[['msg','Message'],['gift','Gift'],['edit','Details']].map(([k,l])=>`<button role="tab" aria-selected="${pane===k}" data-act="pane" data-pane="${k}">${l}</button>`).join('')}</div>`:'<div style="height:14px"></div>';
+  $('#dbody').innerHTML=`<div class="dh">${head}<button class="x" data-act="close" aria-label="Close">×</button>${tabs}</div><div class="db">${pane==='msg'?msgPane(p):pane==='gift'?giftPane(p):editPane(p)}</div>`;
+
+}
+function msgPane(p){const o=nextOcc(p),y=o.getFullYear(),lo=lastOcc(p),recent=daysTo(lo)>=-10&&daysTo(lo)<0&&!wishedFor(p,lo);
+  const wy=recent?lo.getFullYear():y;
+  return `<p class="muted" style="margin-top:0">Pick one, make it yours, then copy it or open WhatsApp with it typed in.</p>
+  ${curMsgs.map((m,i)=>`<div class="msg"><p>${esc(m)}</p><div class="btns"><button class="small" data-act="copy" data-i="${i}">Copy</button><a class="btn small ghost" href="${esc(waLink(p,m))}" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>`).join('')}
+  <div class="field grid2"><div><label for="tone">Tone</label><select id="tone"><option>Warm</option><option>Funny</option><option>Short and sweet</option><option>Romantic</option><option>Belated (I'm late)</option><option>Pidgin and playful</option></select></div>
+  <div style="align-self:end"><button data-act="aimsg" style="width:100%">Ask Claude for more</button></div></div>
+  <p class="hint">${p.phone?'':'Add their number with country code in Details, and WhatsApp opens their chat directly.'}</p>
+  <div class="btns"><button class="${wishedFor(p,wy===y?o:lo)?'':'ghost'}" data-act="wished" data-y="${wy}">${wishedFor(p,wy===y?o:lo)?'Wished in '+wy+' ✓':'Mark as wished for '+wy}</button></div>`}
+function giftPane(p){const c=CUR[S.settings.region]||'';
+  return `<div class="grid2"><div><label for="budget">Budget</label><input id="budget" value="${esc(p.budget||'')}" placeholder="${c}30 to ${c}60"></div><div style="align-self:end"><button data-act="aigift" style="width:100%">Ask Claude for ideas</button></div></div>
+  ${p.interests?'':'<p class="hint">Add their interests in Details, like "football, cooking, Burna Boy", for better ideas.</p>'}
+  <div id="giftList">${curGifts.map(g=>`<div class="gift"><div class="g">${esc(g.gift)}${g.price?` <span class="muted">· ${esc(g.price)}</span>`:''}</div><div class="w">${esc(g.why)}</div><div class="shops">${shops(g.search||g.gift)}</div></div>`).join('')}</div>
+  <h3 style="margin-top:22px">Gift log</h3><p class="hint">So you never give the same thing twice.</p>
+  <div class="search"><input id="glog" placeholder="What did you give this year?"><button class="small" data-act="glog">Save</button></div>
+  <ul style="padding-left:18px">${(p.gifts||[]).slice().reverse().map(g=>`<li>${esc(g.y)}: ${esc(g.t)}</li>`).join('')}</ul>`}
+function editPane(p){p=p||{};const days=[...Array(31)].map((_,i)=>`<option ${p.d===i+1?'selected':''}>${i+1}</option>`).join('');
+  return `<form id="pform"><div class="field" style="margin-top:0"><label for="fname">Name</label><input id="fname" required value="${esc(p.name||'')}" autocomplete="off"></div>
+  <div class="field"><label>Birthday</label><div class="dob"><select id="fd" aria-label="Day">${days}</select><select id="fm" aria-label="Month">${MON.map((m,i)=>`<option value="${i+1}" ${p.m===i+1?'selected':''}>${m}</option>`).join('')}</select><input id="fy" inputmode="numeric" placeholder="Year" aria-label="Birth year, optional" value="${esc(p.y||'')}"></div><p class="hint">Year is optional. It lets the app say how old they are turning.</p></div>
+  <div class="grid2"><div class="field"><label for="frel">Who are they to you?</label><select id="frel">${RELS.map(r=>`<option ${p.rel===r?'selected':''}>${r}</option>`).join('')}</select></div>
+  <div class="field"><label for="fphone">WhatsApp number</label><input id="fphone" inputmode="tel" placeholder="+44 7700 900123" value="${esc(p.phone||'')}"></div></div>
+  <div class="field"><label for="fint">Interests</label><input id="fint" placeholder="football, cooking, Burna Boy, skincare" value="${esc(p.interests||'')}"></div>
+  <div class="field"><label for="fnotes">Notes</label><textarea id="fnotes" placeholder="Shoe size, favourite colour, things they mentioned wanting">${esc(p.notes||'')}</textarea></div>
+  <div class="btns"><button type="submit">${p.id?'Save changes':'Add to my list'}</button>${p.id?'<button type="button" class="ghost" data-act="del">Delete</button>':''}</div></form>`}
+
+/* ---------- WhatsApp import ---------- */
+const BDAY=/(happy\s*(?:\d+(?:st|nd|rd|th)\s*)?(?:birthday|b'?\s?day|bday|birfday|bornday|born\s*day|birthdae)|\bh\.?b\.?d\b|\bhbday\b|\bhppy\s*bday\b|many happy returns|happy\s+(?:\d+(?:st|nd|rd|th))\b|happy\s+new\s+age|\bbirthday\s+(?:boy|girl|king|queen|babe)\b|cheers to (?:another|more) year|\bhappy\s+anniversary\s+of\s+your\s+birth)/i;
+const THANKS=/\b(thank|thanks|thx|tnx|tanx|appreciate|god bless you|amen|love you all)\b/i;
+const HA=/^\u200e?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[apAP]\.?\s?[mM]\.?)?\s+[-–]\s+(.*)$/;
+const HB=/^\u200e?\[(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+[^\]]+\]\s+(.*)$/;
+let chats=[],cands=[];
+function parseChat(name,txt){
+  const msgs=[];txt=txt.replace(/[\u202f\u00a0]/g,' ').replace(/\r/g,'');
+  for(const line of txt.split('\n')){
+    const m=line.match(HB)||line.match(HA);
+    if(m){const rest=m[4],k=rest.indexOf(': ');if(k<0){msgs.push(null);continue}
+      msgs.push({a:+m[1],b:+m[2],c:+m[3],who:rest.slice(0,k).replace(/^\u200e|\u202a|\u202c/g,'').trim(),t:rest.slice(k+2)})}
+    else if(msgs.length&&msgs[msgs.length-1])msgs[msgs.length-1].t+='\n'+line;
+  }
+  return {name,msgs:msgs.filter(Boolean)};
+}
+function dateOrder(){const o=$('#worder').value;if(o!=='auto')return o;let dmy=0,mdy=0;
+  chats.forEach(c=>c.msgs.forEach(m=>{if(m.a>999)return;if(m.a>12)dmy++;if(m.b>12)mdy++}));return mdy>dmy?'MDY':'DMY'}
+function analyse(){
+  const order=dateOrder(),me=$('#wme').value.trim().toLowerCase(),found=new Map();
+  chats.forEach(c=>{
+    const people=[...new Set(c.msgs.map(m=>m.who))];
+    const firsts=people.map(p=>({p,f:first(p).toLowerCase().replace(/[^a-z\u00c0-\u024f]/g,'')})).filter(x=>x.f.length>=3);
+    const day={};
+    c.msgs.forEach(m=>{let d,mo,y;if(m.a>999){y=m.a;mo=m.b;d=m.c}else if(order==='MDY'){mo=m.a;d=m.b;y=m.c}else{d=m.a;mo=m.b;y=m.c}
+      if(y<100)y+=2000;if(mo<1||mo>12||d<1||d>31)return;m.key=y+'-'+mo+'-'+d;m.d=d;m.mo=mo;m.y=y;(day[m.key]=day[m.key]||[]).push(m)});
+    Object.values(day).forEach(list=>{
+      const wishes=list.filter(m=>BDAY.test(m.t));if(!wishes.length)return;
+      const wishers=new Set(wishes.map(m=>m.who));
+      const thanks={};list.forEach(m=>{if(THANKS.test(m.t)&&!wishers.has(m.who))thanks[m.who]=(thanks[m.who]||0)+1});
+      const thanker=Object.entries(thanks).sort((a,b)=>b[1]-a[1])[0];
+      wishes.forEach(m=>{
+        const low=m.t.toLowerCase();let to=null;
+        const hit=firsts.find(x=>x.p!==m.who&&new RegExp('\\b'+x.f+'\\b').test(low));
+        if(hit)to=hit.p;else if(people.length===2)to=people.find(p=>p!==m.who);else if(thanker)to=thanker[0];
+        if(!to||to.toLowerCase()===me)return;
+        const r=found.get(to)||{name:to,dates:{}};const k=m.d+'/'+m.mo;
+        const e=r.dates[k]=r.dates[k]||{d:m.d,m:m.mo,years:new Set(),n:0,ex:[]};
+        e.years.add(m.y);e.n++;if(e.ex.length<2)e.ex.push(`${m.who}, ${m.d} ${MON[m.mo-1].slice(0,3)} ${m.y}: "${m.t.slice(0,90)}"`);found.set(to,r);
+      });
+    });
+  });
+  cands=[...found.values()].map(r=>({name:r.name,opts:Object.values(r.dates).sort((a,b)=>b.years.size-a.years.size||b.n-a.n)}));
+  // merge a wish sent a day late into the main date
+  cands.sort((a,b)=>b.opts[0].years.size-a.opts[0].years.size||a.name.localeCompare(b.name));
+  drawRes();
+}
+function drawRes(){
+  const total=chats.reduce((s,c)=>s+c.msgs.length,0);
+  $('#wstatus').textContent=chats.length?`Read ${chats.length} ${chats.length===1?'chat':'chats'} and ${total.toLocaleString()} messages. Found ${cands.length} possible ${cands.length===1?'birthday':'birthdays'}.`:'No chats read yet.';
+  $('#wres').innerHTML=cands.length?`<h3 style="margin-top:26px">Check these and add the ones that are right</h3>`+cands.map((c,i)=>{
+    const ex=S.people.find(p=>p.name.toLowerCase()===c.name.toLowerCase());
+    return `<div class="res"><div class="grid3"><div><label for="cn${i}">Name</label><input id="cn${i}" value="${esc(c.name)}"></div>
+    <div><label for="cd${i}">Birthday</label><select id="cd${i}">${c.opts.slice(0,4).map((o,j)=>`<option value="${j}">${o.d} ${MON[o.m-1]}: wished in ${[...o.years].sort().join(', ')}</option>`).join('')}</select></div>
+    <div><label for="cr${i}">Who are they?</label><select id="cr${i}">${RELS.map(r=>`<option ${r==='Friend'?'selected':''}>${r}</option>`).join('')}</select></div>
+    <button data-act="cadd" data-i="${i}" ${c.added?'disabled':''}>${c.added?'Added ✓':ex?'Update':'Add'}</button></div>
+    <div class="ev">${c.opts[0].years.size>1?'Strong match, same day in '+c.opts[0].years.size+' different years. ':'Seen in one year only, so worth double-checking. '}${c.opts[0].ex.map(esc).join(' · ')}</div></div>`}).join(''):(chats.length?`<div class="card empty">No birthday wishes found. Try a chat where you have been friends for over a year, or change the date style above.</div>`:'');
+}
+async function readFiles(files){
+  $('#wstatus').textContent='Reading…';
+  for(const f of files){
+    try{
+      if(/\.zip$/i.test(f.name)||f.type.includes('zip')){
+        if(!window.JSZip)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+        const z=await JSZip.loadAsync(f);
+        for(const n of Object.keys(z.files))if(/\.txt$/i.test(n))chats.push(parseChat(f.name,await z.files[n].async('string')));
+      }else chats.push(parseChat(f.name,await f.text()));
+    }catch(e){toast('Could not read '+f.name)}
+  }
+  const all=new Map();chats.forEach(c=>new Set(c.msgs.map(m=>m.who)).forEach(w=>all.set(w,(all.get(w)||0)+1)));
+  $('#wsenders').innerHTML=[...all.keys()].map(w=>`<option value="${esc(w)}">`).join('');
+  if(!$('#wme').value){const top=[...all.entries()].sort((a,b)=>b[1]-a[1])[0];if(chats.length>1&&top&&top[1]===chats.length)$('#wme').value=top[0];else if(S.settings.me)$('#wme').value=S.settings.me}
+  analyse();
+}
+
+/* ---------- calendar file ---------- */
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const fold=l=>{const out=[];while(l.length>74){out.push(l.slice(0,74));l=' '+l.slice(74)}out.push(l);return out.join('\r\n')};
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+function buildIcs(){
+  const n=new Date(),stamp=n.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Remembered//Birthdays//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Birthdays'];
+  S.people.forEach(p=>{const o=nextOcc(p),e=new Date(o.getFullYear(),o.getMonth(),o.getDate()+1),leap=p.m===2&&p.d===29;
+    L.push('BEGIN:VEVENT','UID:'+p.id+'@remembered','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+ymd(o),'DTEND;VALUE=DATE:'+ymd(e),'RRULE:FREQ=YEARLY'+(leap?';BYMONTH=2;BYMONTHDAY=-1':''),
+      'SUMMARY:'+icsEsc(p.name+"'s birthday"),'DESCRIPTION:'+icsEsc('Message idea: '+tplMsgs(p)[0]+(p.interests?'\nInterests: '+p.interests:'')+(p.phone?'\nWhatsApp: '+p.phone:'')),'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(p.name+"'s birthday is in 3 days. Sort the gift today."),'TRIGGER:-P2DT15H','END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc("It's "+p.name+"'s birthday today. Send your message!"),'TRIGGER:PT8H','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n';
+}
+
+/* ---------- events ---------- */
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)};
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy blocked. Press and hold the text to copy it')}}
+let delArm=0;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='open'){e.preventDefault();openP(b.dataset.id,b.dataset.pane)}
+  else if(a==='add')openP(null);
+  else if(a==='close')$('#dlg').close();
+  else if(a==='pane'){pane=b.dataset.pane;drawDlg()}
+  else if(a==='copy')copy(curMsgs[+b.dataset.i]);
+  else if(a==='wished'){const y=b.dataset.y,w={...(cur.wished||{})};if(w[y])delete w[y];else w[y]=true;cur={...cur,wished:w};put(cur);drawDlg()}
+  else if(a==='glog'){const t=$('#glog').value.trim();if(!t)return;cur={...cur,gifts:[...(cur.gifts||[]),{y:today().getFullYear(),t}]};put(cur);drawDlg();toast('Saved to gift log')}
+  else if(a==='del'){if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='Tap again to delete';return}del(cur.id);$('#dlg').close();toast('Deleted')}
+  else if(a==='aimsg'){askClaude(`Write 3 different birthday text messages I can send. Tone: ${$('#tone').value}. Each under 45 words, natural, like a real person texting, no hashtags, at most one emoji.\n${aiPerson(cur)}`)}
+  else if(a==='aigift'){const budget=$('#budget').value.trim();if(budget!==(cur.budget||'')){cur={...cur,budget};put(cur)}
+    askClaude(`Suggest 6 thoughtful birthday gift ideas for this person, with a rough price and where to buy each online. Budget: ${budget||'moderate'} (${S.settings.region==='NG'?'Nigeria, naira':S.settings.region==='UK'?'UK, pounds':S.settings.region==='US'?'US, dollars':'any country'}). They must arrive within 3 days. Avoid repeating past gifts. Mix one experience, one personal or sentimental gift, and practical items.\n${aiPerson(cur)}`)}
+  else if(a==='cadd'){const i=+b.dataset.i,c=cands[i],o=c.opts[+$('#cd'+i).value],name=$('#cn'+i).value.trim()||c.name;
+    const ex=S.people.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    put({...(ex||{id:uid(),wished:{},gifts:[],interests:'',notes:'',phone:''}),name,d:o.d,m:o.m,rel:ex?ex.rel:$('#cr'+i).value});c.added=true;drawRes();toast(name+' added')}
+  else if(a==='ics'){if(!S.people.length)return toast('Add some people first');const txt=buildIcs();
+    try{const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='birthdays.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Calendar file ready')}
+    catch(err){const t=$('#icsText');t.hidden=false;t.value=txt;toast('Download not available here. Copy the text instead')}}
+  else if(a==='pushon')enablePush();
+  else if(a==='pushoff')disablePush();
+  else if(a==='pushtest'){b.disabled=true;const ok=await syncNow();let r=null;try{r=await fetch('/api/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:DEV.id,token:DEV.token})})}catch(e){}b.disabled=false;toast(ok&&r&&r.ok?'Sent. It should arrive in a few seconds':'Could not reach the reminder server')}
+  else if(a==='install'&&installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}
+  else if(a==='bcopy'){copy(JSON.stringify({remembered:1,people:S.people}))}
+  else if(a==='bpaste'){$('#bbox').hidden=false;$('#btext').focus()}
+  else if(a==='bload'){let j;try{j=JSON.parse($('#btext').value)}catch(e){return toast('That does not look like a copied list')}
+    const list=(Array.isArray(j)?j:j&&j.people)||[];let n=0;
+    list.forEach(p=>{if(!p||!p.name||!(+p.m>=1&&+p.m<=12)||!(+p.d>=1&&+p.d<=31))return;const ex=S.people.find(x=>x.id===p.id||x.name.toLowerCase()===String(p.name).toLowerCase());
+      const q={wished:{},gifts:[],...(ex||{}),...p,id:ex?ex.id:(/^[A-Za-z0-9_-]{8,64}$/.test(p.id||'')?p.id:uid()),name:String(p.name),d:+p.d,m:+p.m};const i=S.people.findIndex(x=>x.id===q.id);if(i<0)S.people.push(q);else S.people[i]=q;n++});
+    saveLocal();render();queueSync();$('#bbox').hidden=true;$('#btext').value='';toast(n?`Added ${n} ${n===1?'person':'people'}`:'No people found in that text')}
+  else if(a==='icscopy'){if(!S.people.length)return toast('Add some people first');const t=$('#icsText');t.hidden=false;t.value=buildIcs();copy(t.value)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row'))e.target.click()});
+document.addEventListener('submit',e=>{if(e.target.id!=='pform')return;e.preventDefault();
+  const name=$('#fname').value.trim();if(!name)return;const y=parseInt($('#fy').value,10);
+  const p={...(cur||{id:uid(),wished:{},gifts:[]}),name,d:+$('#fd').value,m:+$('#fm').value,y:(y>1900&&y<=today().getFullYear())?y:null,rel:$('#frel').value,phone:$('#fphone').value.trim(),interests:$('#fint').value.trim(),notes:$('#fnotes').value.trim()};
+  if(p.d>new Date(2024,p.m,0).getDate())return toast(MON[p.m-1]+' does not have '+p.d+' days');
+  const isNew=!cur;put(p);cur=p;curMsgs=tplMsgs(p);curGifts=tplGifts(p);pane=isNew?'msg':'edit';drawDlg();toast(isNew?name+' added':'Saved')});
+$('#q').addEventListener('input',renderPeople);
+$('#wfile').addEventListener('change',e=>{if(e.target.files.length)readFiles([...e.target.files]);e.target.value=''});
+$('#worder').addEventListener('change',()=>chats.length&&analyse());
+$('#wme').addEventListener('change',()=>{S.settings.me=$('#wme').value.trim();saveSettings();chats.length&&analyse()});
+$('#sregion').addEventListener('change',e=>{S.settings.region=e.target.value;saveSettings()});
+$('#swhen').addEventListener('change',e=>{S.settings.ahead=+e.target.value;saveSettings();render()});
+$('#shour').addEventListener('change',e=>{S.settings.hour=+e.target.value;saveSettings();render()});
+
+function openFromUrl(){const q=new URLSearchParams(location.search),id=q.get('p');if(id&&byId(id)){openP(id,q.get('pane')||'msg');history.replaceState(null,'',location.pathname+location.hash)}}
+const VIEWS=['upcoming','people','whatsapp','reminders'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'upcoming';
+  VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v;const l=document.querySelector(`nav a[href="#${k}"]`);if(k===v)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();render();setFoot();openFromUrl();
+if(nState()==='on')(async()=>{try{const reg=await navigator.serviceWorker.ready;if(!await reg.pushManager.getSubscription())await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});syncNow()}catch(e){}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open){history.replaceState(null,'',e.data.open);openFromUrl()}});
+}
+</script>
+</body>
+</html>
