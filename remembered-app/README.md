@@ -16,7 +16,9 @@ At the time of day you choose (default 9am in your own time zone):
 
 ## Finding birthdays (the Find birthdays tab)
 1. **Phone contacts:** export your contacts as a `.vcf` file (iPhone: Contacts, then Lists, then hold All Contacts, then Export; Android: Contacts, then Export to file; or contacts.google.com, then Export, then vCard) and pick it. It brings in every contact with a saved birthday, plus their mobile number. A birthday calendar `.ics` file works too.
-2. **WhatsApp chats:** finds the days when "happy birthday" was said in exported chats.
+2. **WhatsApp chats:** finds the days when "happy birthday" was said.
+   - **All chats at once (iPhone):** pick WhatsApp's `ChatStorage.sqlite` from an unencrypted computer backup of the iPhone (file `7c/7c7fba66680ef796b916b067077cc246adacf01d` in the backup folder), or from the WhatsApp Mac app's group container. It is read in the browser with sql.js, and only birthday and thank-you messages are queried. Group senders come from ZWAGROUPMEMBER and push names, and phone numbers come from the chat IDs.
+   - **One chat at a time:** exported `.txt` or `.zip` chats (iPhone and Android).
 3. **Ask them:** a link like `/ask.html?to=<device>&from=<your name>` where friends type in their own birthday. It shows up in the app for you to add, with a notification if notifications are on.
 4. **Other places:** tips for Facebook, Snapchat, LinkedIn, Google Calendar and so on.
 

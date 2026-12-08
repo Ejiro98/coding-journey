@@ -175,20 +175,34 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   <div class="card" id="c-whatsapp">
   <h3>2. From your WhatsApp chats</h3>
   <p>The app looks for days when someone wrote "happy birthday", "HBD", "happy born day" and similar, works out who it was for, and suggests that date. Chats are read on this device only and are never uploaded or saved.</p>
-  <details open><summary>How to export a chat</summary>
+
+  <details open><summary>Fastest: all your chats at once (iPhone and a computer)</summary>
+    <p>WhatsApp keeps every chat in one file on your iPhone, called <code>ChatStorage.sqlite</code>. A computer backup of your iPhone includes it. Pick that one file here, and the app checks every chat and group in one go. You only need to do this once.</p>
     <ol class="steps">
+      <li><b>Back up the iPhone to your computer.</b> Plug it in. On a <b>Mac</b>, open <b>Finder</b> and click your iPhone in the sidebar. On <b>Windows</b>, open the <b>Apple Devices</b> app (or <b>iTunes</b>). Choose <b>Back up all of the data on your iPhone to this computer</b>, <b>untick Encrypt local backup</b>, then click <b>Back Up Now</b>. It can take a while.</li>
+      <li><b>Open the backup folder.</b> Mac: in Finder click <b>Manage Backups</b>, right-click the newest one and choose <b>Show in Finder</b>. Windows: open the folder <code>%USERPROFILE%\Apple\MobileSync\Backup</code>, or <code>%APPDATA%\Apple Computer\MobileSync\Backup</code> if you use iTunes, then the newest folder in it.</li>
+      <li><b>Find the WhatsApp file.</b> Open the folder named <code>7c</code>. Inside is a file called <code>7c7fba66680ef796b916b067077cc246adacf01d</code> (no extension). That is WhatsApp's chat database.</li>
+      <li><b>Pick it below.</b> Open Remembered on the computer and pick the file. When you are done, go to <b>Reminders</b>, tap <b>Copy my list</b> and paste it into the app on your phone. Or AirDrop the file to your iPhone, save it to Files, and pick it there.</li>
+    </ol>
+    <p class="hint"><b>Have a Mac with the WhatsApp desktop app?</b> It keeps the same file at <code>~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite</code>. In Finder press <b>Cmd+Shift+G</b> and paste that path. It may only hold your more recent messages.</p>
+    <p class="hint">Android keeps WhatsApp chats encrypted, so this does not work there. On Android, export your biggest group chats instead (below).</p>
+    <div class="field"><label for="dbfile">WhatsApp chat database</label><input id="dbfile" type="file"></div>
+  </details>
+
+  <details><summary>Or one chat at a time</summary>
+    <ol class="steps">
+      <li><b>Tip:</b> start with your <b>group chats</b> (family, friends, school, work). One group covers lots of people's birthdays at once.</li>
       <li><b>iPhone:</b> open the chat, tap the contact's name, scroll down, tap <b>Export Chat</b>, choose <b>Without Media</b>, then save to Files.</li>
       <li><b>Android:</b> open the chat, tap <b>⋮</b>, then <b>More</b>, then <b>Export chat</b>, choose <b>Without media</b>, then save it.</li>
-      <li>Pick the .txt or .zip files below. You can choose many at once, and group chats work too.</li>
+      <li>Pick the .txt or .zip files below. You can choose many at once.</li>
     </ol>
-  </details>
-  <div class="card">
     <div class="grid2">
       <div><label for="wfile">Chat exports</label><input id="wfile" type="file" accept=".txt,.zip,text/plain,application/zip" multiple></div>
       <div><label for="worder">Date style in the chats</label><select id="worder"><option value="auto">Work it out for me</option><option value="DMY">Day first (25/12/2024)</option><option value="MDY">Month first (12/25/2024)</option></select></div>
     </div>
     <div class="field"><label for="wme">Your name as WhatsApp shows it</label><input id="wme" list="wsenders" placeholder="So your own birthday is left out"><datalist id="wsenders"></datalist></div>
-    <p class="hint" id="wstatus">No chats read yet.</p>
+  </details>
+  <p class="hint" id="wstatus">No chats read yet.</p>
   <div id="wres"></div>
   </div>
 
@@ -509,7 +523,7 @@ function dateOrder(){const o=$('#worder').value;if(o!=='auto')return o;let dmy=0
 function analyse(){
   const order=dateOrder(),me=$('#wme').value.trim().toLowerCase(),found=new Map();
   chats.forEach(c=>{
-    const people=[...new Set(c.msgs.map(m=>m.who))];
+    const people=c.people||[...new Set(c.msgs.map(m=>m.who))];
     const firsts=people.map(p=>({p,f:first(p).toLowerCase().replace(/[^a-z\u00c0-\u024f]/g,'')})).filter(x=>x.f.length>=3);
     const day={};
     c.msgs.forEach(m=>{let d,mo,y;if(m.a>999){y=m.a;mo=m.b;d=m.c}else if(order==='MDY'){mo=m.a;d=m.b;y=m.c}else{d=m.a;mo=m.b;y=m.c}
@@ -523,7 +537,7 @@ function analyse(){
         const low=m.t.toLowerCase();let to=null;
         const hit=firsts.find(x=>x.p!==m.who&&new RegExp('\\b'+x.f+'\\b').test(low));
         if(hit)to=hit.p;else if(people.length===2)to=people.find(p=>p!==m.who);else if(thanker)to=thanker[0];
-        if(!to||to.toLowerCase()===me)return;
+        if(!to||to===ME||to.toLowerCase()===me)return;
         const r=found.get(to)||{name:to,dates:{}};const k=m.d+'/'+m.mo;
         const e=r.dates[k]=r.dates[k]||{d:m.d,m:m.mo,years:new Set(),n:0,ex:[]};
         e.years.add(m.y);e.n++;if(e.ex.length<2)e.ex.push(`${m.who}, ${m.d} ${MON[m.mo-1].slice(0,3)} ${m.y}: "${m.t.slice(0,90)}"`);found.set(to,r);
@@ -563,6 +577,63 @@ async function readFiles(files){
   analyse();
 }
 
+
+
+/* ---------- WhatsApp database (ChatStorage.sqlite from an iPhone backup) ---------- */
+const ME='You';const waPhones={};
+const SQLV='1.11.0',loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+const LIKE=['%birthday%','%bday%',"%b'day%","%b’day%",'%b day%','%hbd%','%born day%','%bornday%','%birfday%','%happy returns%','%new age%','%thank%','%thanks%','%thx%','%tnx%','%tanx%','%appreciate%','%amen%','%god bless%'];
+const jidNum=j=>{const m=String(j||'').match(/^(\d{6,15})@/);return m?'+'+m[1]:''};
+async function readDb(f){
+  const st=$('#wstatus');
+  try{
+    const head=new Uint8Array(await f.slice(0,16).arrayBuffer());
+    if(String.fromCharCode(...head.slice(0,15))!=='SQLite format 3'){st.textContent='That is not the WhatsApp database. Look for the file called 7c7fba66680ef796b916b067077cc246adacf01d, or ChatStorage.sqlite.';return}
+    st.textContent=`Loading the database reader…`;
+    if(!window.initSqlJs)await loadScript(`https://cdnjs.cloudflare.com/ajax/libs/sql.js/${SQLV}/sql-wasm.js`);
+    const SQL=await initSqlJs({locateFile:n=>`https://cdnjs.cloudflare.com/ajax/libs/sql.js/${SQLV}/${n}`});
+    st.textContent=`Opening ${(f.size/1048576).toFixed(0)} MB of chats…`;
+    const db=new SQL.Database(new Uint8Array(await f.arrayBuffer()));
+    const cols=t=>{try{return new Set(db.exec(`PRAGMA table_info(${t})`)[0].values.map(r=>r[1]))}catch(e){return new Set()}};
+    const mc=cols('ZWAMESSAGE'),sc=cols('ZWACHATSESSION'),gc=cols('ZWAGROUPMEMBER'),pc=cols('ZWAPROFILEPUSHNAME');
+    if(!mc.has('ZTEXT')||!mc.has('ZMESSAGEDATE')||!sc.has('ZPARTNERNAME')){db.close();st.textContent='This file opened, but it is not a WhatsApp chat database.';return}
+    st.textContent='Searching every chat for birthday wishes…';
+    const q=(sql,p)=>{const r=db.exec(sql,p);return r.length?r[0].values:[]};
+    // chats
+    const sessions=new Map();
+    q(`SELECT Z_PK,ZPARTNERNAME,ZCONTACTJID,${sc.has('ZSESSIONTYPE')?'ZSESSIONTYPE':'0'} FROM ZWACHATSESSION`).forEach(([pk,name,jid,type])=>{
+      const nm=(name||'').trim()||jidNum(jid)||'Unknown';sessions.set(pk,{name:nm,jid:jid||'',type:type||0,members:new Map()});
+      if(!type&&jidNum(jid))waPhones[nm]=jidNum(jid)});
+    // group members' names
+    const push=new Map();if(pc.has('ZJID')&&pc.has('ZPUSHNAME'))q('SELECT ZJID,ZPUSHNAME FROM ZWAPROFILEPUSHNAME').forEach(([j,n])=>push.set(j,n));
+    const memberName=new Map();
+    if(gc.has('Z_PK')&&gc.has('ZMEMBERJID')){
+      const nameCol=gc.has('ZCONTACTNAME')?'ZCONTACTNAME':gc.has('ZFIRSTNAME')?'ZFIRSTNAME':'NULL';
+      q(`SELECT Z_PK,ZMEMBERJID,${nameCol},${gc.has('ZCHATSESSION')?'ZCHATSESSION':'NULL'} FROM ZWAGROUPMEMBER`).forEach(([pk,jid,n,chat])=>{
+        const nm=(n||'').trim()||(push.get(jid)||'').trim()||jidNum(jid)||'Someone';memberName.set(pk,nm);
+        if(jidNum(jid)&&!waPhones[nm])waPhones[nm]=jidNum(jid);
+        const s=sessions.get(chat);if(s)s.members.set(nm,true)})}
+    // birthday-ish and thank-you messages only
+    const where=LIKE.map(()=>'ZTEXT LIKE ?').join(' OR ');
+    const gm=mc.has('ZGROUPMEMBER')?'ZGROUPMEMBER':'NULL',fromJid=mc.has('ZFROMJID')?'ZFROMJID':'NULL';
+    const rows=q(`SELECT ZCHATSESSION,ZISFROMME,${gm},${fromJid},ZMESSAGEDATE,ZTEXT FROM ZWAMESSAGE WHERE ZTEXT IS NOT NULL AND (${where})`,LIKE);
+    const byChat=new Map();
+    rows.forEach(([chat,fromMe,mem,fj,date,text])=>{
+      const s=sessions.get(chat);if(!s||s.type===2||s.type===3||/status@broadcast/.test(s.jid))return;
+      const dt=new Date((date+978307200)*1000);if(isNaN(dt))return;
+      const who=fromMe?ME:s.type===1?(memberName.get(mem)||(push.get(fj)||'').trim()||jidNum(fj)||'Someone'):s.name;
+      if(!byChat.has(chat))byChat.set(chat,[]);
+      byChat.get(chat).push({a:dt.getFullYear(),b:dt.getMonth()+1,c:dt.getDate(),who,t:String(text)});
+    });
+    const dbChats=[...byChat.entries()].map(([chat,msgs])=>{const s=sessions.get(chat);
+      const people=s.type===1?[...new Set([ME,...s.members.keys(),...msgs.map(m=>m.who)])]:[ME,s.name];
+      return {name:s.name,msgs,people}});
+    db.close();
+    chats=chats.filter(c=>!c.fromDb).concat(dbChats.map(c=>({...c,fromDb:true})));
+    analyse();
+    st.textContent=`Checked ${sessions.size.toLocaleString()} chats and groups. Found ${cands.length} possible ${cands.length===1?'birthday':'birthdays'}.`;
+  }catch(e){st.textContent='Could not open that file'+(f.size>900*1048576?'. It is very large, so try on a computer rather than a phone.':'. If your backup was encrypted, make a new one with Encrypt local backup turned off.')}
+}
 
 /* ---------- contacts (.vcf) and calendars (.ics) ---------- */
 const CPICK='contacts' in navigator&&'ContactsManager' in window;
@@ -688,7 +759,7 @@ document.addEventListener('click',async e=>{
     askClaude(`Suggest 6 thoughtful birthday gift ideas for this person, with a rough price and where to buy each online. Budget: ${budget||'moderate'} (${S.settings.region==='NG'?'Nigeria, naira':S.settings.region==='UK'?'UK, pounds':S.settings.region==='US'?'US, dollars':'any country'}). They must arrive within 3 days. Avoid repeating past gifts. Mix one experience, one personal or sentimental gift, and practical items.\n${aiPerson(cur)}`)}
   else if(a==='cadd'){const i=+b.dataset.i,c=cands[i],o=c.opts[+$('#cd'+i).value],name=$('#cn'+i).value.trim()||c.name;
     const ex=S.people.find(p=>p.name.toLowerCase()===name.toLowerCase());
-    put({...(ex||{id:uid(),wished:{},gifts:[],interests:'',notes:'',phone:''}),name,d:o.d,m:o.m,rel:ex?ex.rel:$('#cr'+i).value});c.added=true;drawRes();toast(name+' added')}
+    put({...(ex||{id:uid(),wished:{},gifts:[],interests:'',notes:'',phone:''}),name,d:o.d,m:o.m,rel:ex?ex.rel:$('#cr'+i).value,phone:(ex&&ex.phone)||waPhones[c.name]||''});c.added=true;drawRes();toast(name+' added')}
   else if(a==='ics'){if(!S.people.length)return toast('Add some people first');const txt=buildIcs();
     try{const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='birthdays.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Calendar file ready')}
     catch(err){const t=$('#icsText');t.hidden=false;t.value=txt;toast('Download not available here. Copy the text instead')}}
@@ -722,6 +793,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='pform')return;e.prevent
   if(p.d>new Date(2024,p.m,0).getDate())return toast(MON[p.m-1]+' does not have '+p.d+' days');
   const isNew=!cur;put(p);cur=p;curMsgs=tplMsgs(p);curGifts=tplGifts(p);pane=isNew?'msg':'edit';drawDlg();toast(isNew?name+' added':'Saved')});
 $('#q').addEventListener('input',renderPeople);
+$('#dbfile').addEventListener('change',e=>{const f=e.target.files[0];if(f)readDb(f);e.target.value=''});
 $('#cfile').addEventListener('change',e=>{if(e.target.files.length)readContacts([...e.target.files]);e.target.value=''});
 $('#askname').addEventListener('change',e=>{S.settings.myName=e.target.value.trim();saveLocal()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkInbox()});
