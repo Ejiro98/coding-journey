@@ -1,5 +1,5 @@
 // Remembered service worker: offline app shell + birthday push notifications.
-const CACHE = 'remembered-v2';
+const CACHE = 'remembered-v3';
 const SHELL = ['/', '/index.html', '/ask.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {
