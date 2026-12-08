@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>When's your birthday?</title>
+<meta name="theme-color" content="#d92647">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151013);--ink:light-dark(#1f1418,#f6eef0);--mute:light-dark(#6d5a61,#b9a7ad);--line:light-dark(#efe3e6,#33262b);--cherry:#d92647}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cherry);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left))}
+.card{background:var(--bg);border-radius:22px;padding:28px 24px;width:min(440px,100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+h1{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:0 0 8px}
+p{margin:0 0 16px;color:var(--mute)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink)}
+.dob{display:grid;grid-template-columns:80px minmax(0,1fr) 100px;gap:8px}
+button{font:inherit;font-weight:700;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--cherry);color:#fff;margin-top:20px;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #ffc22e;outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin-top:12px}
+.done{text-align:center}.done .big{font-size:56px;line-height:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <form id="f">
+    <h1 id="t">When's your birthday?</h1>
+    <p id="sub">Pop it in and it goes straight into their birthday reminders, so they never miss it.</p>
+    <label for="n">Your name</label><input id="n" required maxlength="60" autocomplete="name">
+    <label>Your birthday</label>
+    <div class="dob"><select id="d" aria-label="Day"></select><select id="m" aria-label="Month"></select><input id="y" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year, optional"></div>
+    <p class="hint">Year is optional.</p>
+    <button id="go">Send my birthday</button>
+    <p class="hint" id="err" role="alert"></p>
+  </form>
+  <div class="done" id="ok" hidden><div class="big">🎂</div><h1>Thank you!</h1><p id="okp">Your birthday is saved. Expect a message on the day.</p></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),to=q.get('to')||'',from=(q.get('from')||'').slice(0,40);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+$('#d').innerHTML=[...Array(31)].map((_,i)=>`<option>${i+1}</option>`).join('');
+$('#m').innerHTML=MON.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+if(from){$('#t').textContent=`${from} wants to remember your birthday`;$('#sub').textContent=`Pop it in and it goes straight into ${from}'s birthday reminders. Only ${from} sees it.`;$('#okp').textContent=`${from} will get a reminder before your birthday. Expect a message on the day!`}
+if(!/^[A-Za-z0-9_-]{8,64}$/.test(to)){$('#go').disabled=true;$('#err').textContent='This link is incomplete. Ask for a new one.'}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();const y=parseInt($('#y').value,10),d=+$('#d').value,m=+$('#m').value;
+  if(d>new Date(2024,m,0).getDate()){$('#err').textContent=`${MON[m-1]} doesn't have ${d} days.`;return}
+  $('#go').disabled=true;$('#err').textContent='';
+  try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({to,name:$('#n').value.trim(),d,m,y:y>1900&&y<=new Date().getFullYear()?y:null})});
+    if(!r.ok)throw new Error(r.status===404?'gone':'fail');$('#f').hidden=true;$('#ok').hidden=false}
+  catch(err){$('#go').disabled=false;$('#err').textContent=err.message==='gone'?'This link is no longer active. Ask for a new one.':'Something went wrong. Please try again.'}
+});
+}
+</script>
+</body>
+</html>

@@ -37,6 +37,8 @@ a{color:inherit}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px;padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
 .notif{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
 .notif .btns{margin-top:0}
+.jump{display:flex;gap:8px;margin-top:16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.jump a{flex:none;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.card>h3+p{margin-top:8px}
 .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);border:1px solid var(--line)}
 .pill.on{background:light-dark(#e3f6ea,#123322);color:var(--ok);border-color:transparent}
 .brand{font-family:"Young Serif",Georgia,serif;font-size:24px;margin-right:auto}
@@ -126,7 +128,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
 <header class="top"><div class="wrap">
   <div class="brand">Remembered</div>
   <nav aria-label="Sections">
-    <a href="#upcoming">Upcoming</a><a href="#people">People</a><a href="#whatsapp">From WhatsApp</a><a href="#reminders">Reminders</a>
+    <a href="#upcoming">Upcoming</a><a href="#people">People</a><a href="#find">Find birthdays</a><a href="#reminders">Reminders</a>
   </nav>
 </div></header>
 
@@ -148,9 +150,31 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
   <ul class="list" id="peopleList"></ul>
 </div></div></section>
 
-<section id="v-whatsapp" hidden><div class="band"><div class="wrap">
-  <h2>Find birthdays in your WhatsApp chats</h2>
-  <p class="lead">The app looks for days when someone wrote "happy birthday", "HBD", "happy born day" and similar, works out who it was for, and suggests that date. Chats are read on this device only and are never uploaded or saved.</p>
+<section id="v-find" hidden><div class="band"><div class="wrap">
+  <h2>Find the birthdays you already have</h2>
+  <p class="lead">Four places to look. Everything is read on this phone, and nothing from your contacts or chats is uploaded.</p>
+  <div class="scroll jump"><a href="#find-contacts" data-jump="c-contacts">Phone contacts</a><a href="#find-whatsapp" data-jump="c-whatsapp">WhatsApp chats</a><a href="#find-ask" data-jump="c-ask">Ask them</a><a href="#find-more" data-jump="c-more">Other places</a></div>
+
+  <div class="card" id="c-contacts">
+    <h3>1. From your phone contacts</h3>
+    <p>Birthdays saved in your contacts come across with their phone number. First export your contacts as a file, then pick it here.</p>
+    <details><summary>How to export your contacts</summary>
+      <ol class="steps">
+        <li><b>iPhone (iOS 17 or later):</b> open <b>Contacts</b>, tap <b>Lists</b> at the top left, press and hold <b>All Contacts</b>, tap <b>Export</b>, then <b>Save to Files</b>.</li>
+        <li><b>iPhone, older iOS:</b> on a computer, go to <b>icloud.com/contacts</b>, select all, then use the settings icon and <b>Export vCard</b>.</li>
+        <li><b>Samsung:</b> open <b>Contacts</b>, tap <b>☰</b>, then <b>Manage contacts</b>, then <b>Import or export contacts</b>, then <b>Export</b> to your phone's storage.</li>
+        <li><b>Other Android / Google:</b> open <b>Contacts</b>, then <b>Fix &amp; manage</b>, then <b>Export to file</b>. Or go to <b>contacts.google.com</b> and choose <b>Export</b>, then <b>vCard</b>.</li>
+      </ol>
+      <p class="hint">You can also pick a calendar file (.ics) that has birthdays in it, such as an iCloud or Google birthday calendar, or an old Facebook birthday export.</p>
+    </details>
+    <div class="field"><label for="cfile">Contacts file (.vcf) or calendar file (.ics)</label><input id="cfile" type="file" accept=".vcf,.vcard,.ics,text/vcard,text/x-vcard,text/calendar" multiple></div>
+    <p class="hint" id="cstatus">No contacts read yet.</p>
+    <div id="cres"></div>
+  </div>
+
+  <div class="card" id="c-whatsapp">
+  <h3>2. From your WhatsApp chats</h3>
+  <p>The app looks for days when someone wrote "happy birthday", "HBD", "happy born day" and similar, works out who it was for, and suggests that date. Chats are read on this device only and are never uploaded or saved.</p>
   <details open><summary>How to export a chat</summary>
     <ol class="steps">
       <li><b>iPhone:</b> open the chat, tap the contact's name, scroll down, tap <b>Export Chat</b>, choose <b>Without Media</b>, then save to Files.</li>
@@ -165,8 +189,28 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anyw
     </div>
     <div class="field"><label for="wme">Your name as WhatsApp shows it</label><input id="wme" list="wsenders" placeholder="So your own birthday is left out"><datalist id="wsenders"></datalist></div>
     <p class="hint" id="wstatus">No chats read yet.</p>
-  </div>
   <div id="wres"></div>
+  </div>
+
+  <div class="card" id="c-ask">
+    <h3>3. Ask them</h3>
+    <p>The surest way to get it right. Send a link, they type in their own birthday, and it lands in your list. You get a notification when someone answers.</p>
+    <div class="field"><label for="askname">Your name, so they know who's asking</label><input id="askname" autocomplete="name" placeholder="Your first name"></div>
+    <div class="btns" id="askBtns"></div>
+    <p class="hint" id="askStatus"></p>
+  </div>
+
+  <div class="card" id="c-more">
+    <h3>4. Other places to look</h3>
+    <ul class="steps">
+      <li><b>Facebook:</b> the <b>Birthdays</b> page under <b>Events</b> lists friends' upcoming birthdays, if they share them.</li>
+      <li><b>Snapchat:</b> a 🎂 shows next to a friend's name on their birthday, and their profile shows the date if they have turned on Birthday Party. Check it with them, because it can be wrong.</li>
+      <li><b>LinkedIn and Instagram:</b> some people show their birthday under <b>Contact info</b> on their profile.</li>
+      <li><b>Google Calendar:</b> it has a <b>Birthdays</b> calendar built from your Google contacts. If those contacts have birthdays, export your contacts (step 1) to bring them in.</li>
+      <li><b>Family and mutual friends:</b> a family group chat or a close mutual friend usually knows. Ask once, then save it here.</li>
+      <li><b>Old messages:</b> search your texts, email or Instagram DMs for "happy birthday" to find dates you wished them before.</li>
+    </ul>
+  </div>
 </div></div></section>
 
 <section id="v-reminders" hidden><div class="band"><div class="wrap">
@@ -226,7 +270,7 @@ const DAY=864e5, LS='remembered.v1';
 const VAPID='BJ9sf5i4JWcu-ORwIKw2ACXdgH_FIB_3_UcK4DfdDxbiNS5jWqiI0q-IdD1VgcJrwefAyjZIq4eJICOdjoCxCcU';
 
 let S={people:[],settings:{region:'UK',ahead:3,me:'',hour:9,pushOn:false}};
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.people))S={people:j.people,settings:{...S.settings,...(j.settings||{})}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.people))S={people:j.people,pending:Array.isArray(j.pending)?j.pending:[],settings:{...S.settings,...(j.settings||{})}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 /* ---------- dates ---------- */
@@ -376,12 +420,12 @@ const askClaude=q=>{const u='https://claude.ai/new?q='+encodeURIComponent(q);con
 const aiPerson=p=>{const o=nextOcc(p),a=turning(p,o);return `Name: ${p.name}\nRelationship to me: ${p.rel||'Friend'}${a?`\nTurning: ${a}`:''}\nInterests: ${p.interests||'not given'}\nNotes: ${p.notes||'none'}\nGifts I gave before: ${(p.gifts||[]).map(g=>g.y+': '+g.t).join('; ')||'none'}`};
 
 /* ---------- rendering ---------- */
-function render(){renderNotif();setFoot();renderHero();renderUp();renderPeople();$('#icsInfo').textContent=S.people.length?`${S.people.length} ${S.people.length===1?'birthday':'birthdays'} ready to add.`:'Add some people first.';$('#sregion').value=S.settings.region;$('#swhen').value=String(S.settings.ahead)}
+function render(){renderNotif();renderAsk();setFoot();renderHero();renderUp();renderPeople();$('#icsInfo').textContent=S.people.length?`${S.people.length} ${S.people.length===1?'birthday':'birthdays'} ready to add.`:'Add some people first.';$('#sregion').value=S.settings.region;$('#swhen').value=String(S.settings.ahead)}
 function renderHero(){
   const up=upcoming(),h=$('#hero');
   if(!up.length){h.innerHTML=`<div class="page"><div class="bind">Next birthday</div><div class="num">?</div><div class="mon">Nobody yet</div><div class="wk">Your calendar is empty</div><div class="tear"></div></div>
     <div><h1>Never be the one who forgot</h1><p>Add the people who matter, and you'll get a heads-up 3 days before each birthday with a message to send and gift ideas.</p>
-    <div class="btns"><button data-act="add">Add someone</button><a class="btn ghost" href="#whatsapp">Find birthdays in WhatsApp</a></div></div>`;return}
+    <div class="btns"><button data-act="add">Add someone</button><a class="btn ghost" href="#find">Find birthdays in WhatsApp</a></div></div>`;return}
   const {p,o,n}=up[0],a=turning(p,o),others=up.filter(x=>x.n===n).length-1;
   h.innerHTML=`<div class="page"><div class="bind">${esc(o.getFullYear())}</div><div class="num">${o.getDate()}</div><div class="mon">${MON[o.getMonth()]}</div><div class="wk">${WK[o.getDay()]}</div><div class="tear"></div></div>
   <div><span class="when">${whenTxt(n)}</span><h1>${esc(p.name)}${others?` <span style="font-size:.5em">and ${others} more</span>`:''}</h1>
@@ -400,8 +444,8 @@ function renderUp(){
   let al='';
   if(soon.length)al+=`<div class="alert"><strong>${soon.length===1?'1 birthday':soon.length+' birthdays'} in the next ${A} days</strong>${soon.map(x=>`${esc(x.p.name)}: ${whenTxt(x.n).toLowerCase()} (${x.o.getDate()} ${MON[x.o.getMonth()]})`).join(' · ')}</div>`;
   if(missed.length)al+=`<div class="alert" style="border-color:var(--cherry)"><strong>Missed one? It isn't too late</strong>${missed.map(x=>`<a href="#" data-act="open" data-id="${x.p.id}" data-pane="msg">${esc(x.p.name)}</a> was ${x.n} ${x.n===1?'day':'days'} ago`).join(' · ')}. A late message is still better than none.</div>`;
-  $('#alerts').innerHTML=al;
-  $('#upList').innerHTML=up.length?up.map(rowHtml).join(''):`<li class="empty">No birthdays yet. <a href="#people">Add someone</a> or <a href="#whatsapp">import from WhatsApp</a>.</li>`;
+  $('#alerts').innerHTML=pendingHtml()+al;
+  $('#upList').innerHTML=up.length?up.map(rowHtml).join(''):`<li class="empty">No birthdays yet. <a href="#people">Add someone</a> or <a href="#find">import from WhatsApp</a>.</li>`;
 }
 function renderPeople(){
   const q=$('#q').value.trim().toLowerCase();
@@ -439,6 +483,7 @@ function editPane(p){p=p||{};const days=[...Array(31)].map((_,i)=>`<option ${p.d
   <div class="field"><label>Birthday</label><div class="dob"><select id="fd" aria-label="Day">${days}</select><select id="fm" aria-label="Month">${MON.map((m,i)=>`<option value="${i+1}" ${p.m===i+1?'selected':''}>${m}</option>`).join('')}</select><input id="fy" inputmode="numeric" placeholder="Year" aria-label="Birth year, optional" value="${esc(p.y||'')}"></div><p class="hint">Year is optional. It lets the app say how old they are turning.</p></div>
   <div class="grid2"><div class="field"><label for="frel">Who are they to you?</label><select id="frel">${RELS.map(r=>`<option ${p.rel===r?'selected':''}>${r}</option>`).join('')}</select></div>
   <div class="field"><label for="fphone">WhatsApp number</label><input id="fphone" inputmode="tel" placeholder="+44 7700 900123" value="${esc(p.phone||'')}"></div></div>
+  ${CPICK?'<div class="btns" style="margin-top:10px"><button type="button" class="ghost small" data-act="cpick">Fill in from my contacts</button></div>':''}
   <div class="field"><label for="fint">Interests</label><input id="fint" placeholder="football, cooking, Burna Boy, skincare" value="${esc(p.interests||'')}"></div>
   <div class="field"><label for="fnotes">Notes</label><textarea id="fnotes" placeholder="Shoe size, favourite colour, things they mentioned wanting">${esc(p.notes||'')}</textarea></div>
   <div class="btns"><button type="submit">${p.id?'Save changes':'Add to my list'}</button>${p.id?'<button type="button" class="ghost" data-act="del">Delete</button>':''}</div></form>`}
@@ -518,6 +563,97 @@ async function readFiles(files){
   analyse();
 }
 
+
+/* ---------- contacts (.vcf) and calendars (.ics) ---------- */
+const CPICK='contacts' in navigator&&'ContactsManager' in window;
+let found=[];
+const qp=v=>{const bytes=[];for(let i=0;i<v.length;i++){if(v[i]==='='&&/^[0-9A-F]{2}$/i.test(v.substr(i+1,2))){bytes.push(parseInt(v.substr(i+1,2),16));i+=2}else bytes.push(...new TextEncoder().encode(v[i]))}return new TextDecoder().decode(new Uint8Array(bytes))};
+const vunesc=v=>v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();
+function parseDate(v){
+  v=String(v).trim().replace(/T.*$/,'');let m;
+  if(m=v.match(/^--(\d{2})-?(\d{2})$/))return{y:null,m:+m[1],d:+m[2]};
+  if(m=v.match(/^(\d{4})-?(\d{2})-?(\d{2})$/)){const y=+m[1];return{y:(y>1900&&y<=today().getFullYear()&&y!==1604)?y:null,m:+m[2],d:+m[3]}}
+  return null;
+}
+function parseVcf(txt){
+  txt=txt.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').replace(/=\n/g,'');
+  const out=[];
+  for(const card of txt.split(/BEGIN:VCARD/i).slice(1)){
+    let fn='',n='',bd=null,tels=[];
+    for(const line of card.split('\n')){
+      const i=line.indexOf(':');if(i<0)continue;
+      const key=line.slice(0,i);let val=line.slice(i+1);
+      const k=key.split(';')[0].replace(/^item\d+\./i,'').toUpperCase();
+      if(/ENCODING=QUOTED-PRINTABLE/i.test(key))val=qp(val);
+      if(k==='FN')fn=vunesc(val);
+      else if(k==='N'){const p=val.split(';').map(vunesc);n=[p[3],p[1],p[2],p[0]].filter(Boolean).join(' ')}
+      else if(k==='BDAY'){bd=parseDate(val);if(bd&&/X-APPLE-OMIT-YEAR/i.test(key))bd.y=null}
+      else if(k==='TEL')tels.push({v:val.trim(),w:/cell|mobile|iphone|pref/i.test(key)?1:0});
+    }
+    const name=(fn||n).trim();
+    if(!name||!bd||bd.m<1||bd.m>12||bd.d<1||bd.d>31)continue;
+    tels.sort((a,b)=>b.w-a.w);
+    out.push({name,d:bd.d,m:bd.m,y:bd.y,phone:tels[0]?tels[0].v:'',src:'Contacts'});
+  }
+  return out;
+}
+function parseIcs(txt){
+  txt=txt.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'');const out=[];
+  for(const ev of txt.split(/BEGIN:VEVENT/i).slice(1)){
+    const get=k=>{const m=ev.match(new RegExp('^'+k+'(?:;[^:\\n]*)?:(.*)$','im'));return m?m[1].trim():''};
+    const sum=vunesc(get('SUMMARY')),rr=get('RRULE'),start=parseDate(get('DTSTART'));
+    if(!start||!sum)continue;
+    if(!/birthday|b'?day|🎂|born/i.test(sum+' '+get('CATEGORIES')))continue;
+    let name=sum.replace(/🎂|🎉|🎈/g,'').replace(/^(happy\s+)?birthday\s*[:\-–]?\s*/i,'').replace(/['’]s\s+(\d+(st|nd|rd|th)\s+)?birthday.*$/i,'').replace(/\s+(birthday|bday|b'day)\s*$/i,'').trim();
+    if(!name||/^birthday$/i.test(name))continue;
+    out.push({name,d:start.d,m:start.m,y:null,phone:'',src:'Calendar'});
+  }
+  return out;
+}
+async function readContacts(files){
+  $('#cstatus').textContent='Reading…';let all=[],cards=0;
+  for(const f of files){try{const t=await f.text();if(/BEGIN:VCALENDAR/i.test(t))all=all.concat(parseIcs(t));else{cards+=(t.match(/BEGIN:VCARD/gi)||[]).length;all=all.concat(parseVcf(t))}}catch(e){toast('Could not read '+f.name)}}
+  const seen=new Map();all.forEach(c=>{const k=c.name.toLowerCase();if(!seen.has(k))seen.set(k,c)});
+  found=[...seen.values()].sort((a,b)=>a.m-b.m||a.d-b.d);
+  $('#cstatus').textContent=(cards?`Read ${cards.toLocaleString()} contacts. `:'')+(found.length?`Found ${found.length} with a birthday.`:'None of them have a birthday saved. Try the WhatsApp or Ask them options below.');
+  drawFound();
+}
+const existing=n=>S.people.find(p=>p.name.toLowerCase()===String(n).toLowerCase());
+function drawFound(){
+  if(!found.length){$('#cres').innerHTML='';return}
+  const fresh=found.filter(c=>!c.added&&!existing(c.name)).length;
+  $('#cres').innerHTML=`<div class="btns"><button data-act="fall" ${fresh?'':'disabled'}>${fresh?`Add all ${fresh} new`:'All added'}</button></div><ul class="list">`+found.map((c,i)=>{const ex=existing(c.name);
+    return `<li class="row" style="cursor:default"><div class="chip"><b>${MON[c.m-1].slice(0,3)}</b><span>${c.d}</span></div>
+    <div><div class="nm">${esc(c.name)}</div><div class="sub">${c.y?'Born '+c.y+' · ':''}${esc(c.phone||c.src)}</div></div>
+    <div><button class="small ${c.added||ex?'ghost':''}" data-act="fadd" data-i="${i}" ${c.added?'disabled':''}>${c.added?'Added ✓':ex?'Update':'Add'}</button></div></li>`}).join('')+'</ul>';
+}
+function addFound(c){const ex=existing(c.name);
+  put({...(ex||{id:uid(),wished:{},gifts:[],interests:'',notes:'',rel:'Friend'}),name:ex?ex.name:c.name,d:c.d,m:c.m,y:c.y||(ex&&ex.y)||null,phone:(ex&&ex.phone)||c.phone||''});c.added=true}
+
+/* ---------- ask them ---------- */
+const askUrl=()=>location.origin+'/ask.html?to='+encodeURIComponent(DEV.id)+(S.settings.myName?'&from='+encodeURIComponent(S.settings.myName):'');
+const askText=()=>`Hey! I'm making sure I never miss your birthday again 🎂 Could you pop it in here? Takes 10 seconds: ${askUrl()}`;
+let inboxBusy=false;
+async function checkInbox(){
+  if(!S.settings.askOn||inboxBusy)return;inboxBusy=true;
+  try{const r=await fetch('/api/inbox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:DEV.id,token:DEV.token})});
+    if(r.ok){const j=await r.json();if(Array.isArray(j.items)&&j.items.length){S.pending=[...(S.pending||[]),...j.items.filter(x=>x&&x.name&&x.d&&x.m)];saveLocal();render()}}}
+  catch(e){}finally{inboxBusy=false}
+}
+async function registerAsk(){
+  const r=await fetch('/api/inbox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:DEV.id,token:DEV.token})});
+  if(!r.ok)throw new Error('inbox');S.settings.askOn=true;saveLocal();
+}
+function renderAsk(){
+  if(!$('#askname').matches(':focus'))$('#askname').value=S.settings.myName||'';
+  $('#askBtns').innerHTML=`<button data-act="askshare">${navigator.share?'Share my link':'Copy my link'}</button><a class="btn ghost" data-act="askwa" href="#">Send on WhatsApp</a>`;
+  $('#askStatus').textContent=S.settings.askOn?'Your link is active. Answers show up on the Upcoming page for you to add.':'';
+}
+function pendingHtml(){
+  const P=S.pending||[];if(!P.length)return'';
+  return `<div class="alert"><strong>${P.length===1?'Someone sent you their birthday':P.length+' people sent you their birthdays'}</strong>`+P.map((x,i)=>`<div class="notif" style="margin-top:8px"><span>${esc(x.name)}: ${esc(x.d)} ${MON[x.m-1]||''}${x.y?' '+esc(x.y):''}</span><span class="btns"><button class="small" data-act="padd" data-i="${i}">Add</button><button class="small ghost" data-act="pskip" data-i="${i}">Ignore</button></span></div>`).join('')+'</div>';
+}
+
 /* ---------- calendar file ---------- */
 const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 const fold=l=>{const out=[];while(l.length>74){out.push(l.slice(0,74));l=' '+l.slice(74)}out.push(l);return out.join('\r\n')};
@@ -556,6 +692,16 @@ document.addEventListener('click',async e=>{
   else if(a==='ics'){if(!S.people.length)return toast('Add some people first');const txt=buildIcs();
     try{const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='birthdays.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Calendar file ready')}
     catch(err){const t=$('#icsText');t.hidden=false;t.value=txt;toast('Download not available here. Copy the text instead')}}
+  else if(a==='fadd'){addFound(found[+b.dataset.i]);drawFound();toast('Added')}
+  else if(a==='fall'){const list=found.filter(c=>!c.added&&!existing(c.name));list.forEach(c=>{const p={id:uid(),wished:{},gifts:[],interests:'',notes:'',rel:'Friend',name:c.name,d:c.d,m:c.m,y:c.y||null,phone:c.phone||''};S.people.push(p);c.added=true});saveLocal();render();queueSync();drawFound();toast(`Added ${list.length} ${list.length===1?'person':'people'}`)}
+  else if(a==='cpick'){try{const [c]=await navigator.contacts.select(['name','tel'],{multiple:false});if(c){if(c.name&&c.name[0]&&!$('#fname').value)$('#fname').value=c.name[0];if(c.tel&&c.tel[0])$('#fphone').value=c.tel[0]}}catch(e){toast('Could not open your contacts')}}
+  else if(a==='askshare'||a==='askwa'){e.preventDefault();S.settings.myName=$('#askname').value.trim();saveLocal();
+    try{if(!S.settings.askOn)await registerAsk()}catch(err){return toast('Could not reach the server. Check your connection')}
+    renderAsk();
+    if(a==='askwa'){const u='https://wa.me/?text='+encodeURIComponent(askText());const w=window.open(u,'_blank');if(!w)location.href=u}
+    else if(navigator.share){try{await navigator.share({text:askText()})}catch(err){}}else copy(askText())}
+  else if(a==='padd'){const x=(S.pending||[])[+b.dataset.i];if(!x)return;const ex=existing(x.name);put({...(ex||{id:uid(),wished:{},gifts:[],interests:'',notes:'',phone:'',rel:'Friend'}),name:ex?ex.name:x.name,d:+x.d,m:+x.m,y:x.y?+x.y:(ex&&ex.y)||null});S.pending.splice(+b.dataset.i,1);saveLocal();render();toast(x.name+' added')}
+  else if(a==='pskip'){S.pending.splice(+b.dataset.i,1);saveLocal();render()}
   else if(a==='pushon')enablePush();
   else if(a==='pushoff')disablePush();
   else if(a==='pushtest'){b.disabled=true;const ok=await syncNow();let r=null;try{r=await fetch('/api/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:DEV.id,token:DEV.token})})}catch(e){}b.disabled=false;toast(ok&&r&&r.ok?'Sent. It should arrive in a few seconds':'Could not reach the reminder server')}
@@ -576,6 +722,9 @@ document.addEventListener('submit',e=>{if(e.target.id!=='pform')return;e.prevent
   if(p.d>new Date(2024,p.m,0).getDate())return toast(MON[p.m-1]+' does not have '+p.d+' days');
   const isNew=!cur;put(p);cur=p;curMsgs=tplMsgs(p);curGifts=tplGifts(p);pane=isNew?'msg':'edit';drawDlg();toast(isNew?name+' added':'Saved')});
 $('#q').addEventListener('input',renderPeople);
+$('#cfile').addEventListener('change',e=>{if(e.target.files.length)readContacts([...e.target.files]);e.target.value=''});
+$('#askname').addEventListener('change',e=>{S.settings.myName=e.target.value.trim();saveLocal()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkInbox()});
 $('#wfile').addEventListener('change',e=>{if(e.target.files.length)readFiles([...e.target.files]);e.target.value=''});
 $('#worder').addEventListener('change',()=>chats.length&&analyse());
 $('#wme').addEventListener('change',()=>{S.settings.me=$('#wme').value.trim();saveSettings();chats.length&&analyse()});
@@ -584,13 +733,13 @@ $('#swhen').addEventListener('change',e=>{S.settings.ahead=+e.target.value;saveS
 $('#shour').addEventListener('change',e=>{S.settings.hour=+e.target.value;saveSettings();render()});
 
 function openFromUrl(){const q=new URLSearchParams(location.search),id=q.get('p');if(id&&byId(id)){openP(id,q.get('pane')||'msg');history.replaceState(null,'',location.pathname+location.hash)}}
-const VIEWS=['upcoming','people','whatsapp','reminders'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'upcoming';
+const VIEWS=['upcoming','people','find','reminders'];
+function route(){let h=location.hash.slice(1);if(h==='whatsapp'||h.startsWith('find-')){const j=h.startsWith('find-')?'c-'+h.slice(5):'c-whatsapp';h='find';setTimeout(()=>{const e=document.getElementById(j);if(e)e.scrollIntoView({behavior:'smooth'})},60)}const v=VIEWS.includes(h)?h:'upcoming';
   VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v;const l=document.querySelector(`nav a[href="#${k}"]`);if(k===v)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')})}
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-route();render();setFoot();openFromUrl();
+route();render();setFoot();openFromUrl();checkInbox();
 if(nState()==='on')(async()=>{try{const reg=await navigator.serviceWorker.ready;if(!await reg.pushManager.getSubscription())await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});syncNow()}catch(e){}})();
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open){history.replaceState(null,'',e.data.open);openFromUrl()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open){history.replaceState(null,'',e.data.open);openFromUrl();checkInbox()}});
 }
 </script>
 </body>
